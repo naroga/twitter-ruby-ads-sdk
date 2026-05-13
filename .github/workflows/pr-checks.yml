@@ -1,0 +1,47 @@
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rubocop:
+    name: RuboCop
+    runs-on: ubuntu-22.04
+    env:
+      BUNDLE_WITHOUT: development:release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '2.6'
+          bundler: '2.4.22'
+          bundler-cache: true
+
+      - name: Run RuboCop
+        run: bundle exec rubocop --no-color
+
+  rspec:
+    name: RSpec
+    runs-on: ubuntu-22.04
+    env:
+      BUNDLE_WITHOUT: development:release
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '2.6'
+          bundler: '2.4.22'
+          bundler-cache: true
+
+      - name: Run RSpec
+        run: bundle exec rake spec

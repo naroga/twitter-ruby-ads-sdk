@@ -45,6 +45,20 @@ end
 require 'rspec/core/rake_task'
 RSpec::Core::RakeTask.new(:spec)
 
+# RuboCop Setup
+begin
+  require 'rubocop/rake_task'
+  RuboCop::RakeTask.new(:rubocop) do |t|
+    t.options = ['--no-color']
+  end
+rescue LoadError => e
+  warn "[WARN] rubocop not available: #{e.message}"
+end
+
+# Local quality gate - chains lint + tests. Mirrors CI.
+desc 'Run all quality gates (rubocop + rspec). Use before pushing.'
+task precommit: %i[rubocop spec]
+
 unless ENV['CI']
   # Release and Deployment
   desc 'Builds the latest SDK docs locally'
