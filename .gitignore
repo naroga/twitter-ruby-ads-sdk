@@ -26,3 +26,5 @@ Gemfile.lock
 
 private.pem
 
+# Memória local de stories/sub-tarefas do toolkit de agents
+/.claude/stories/
